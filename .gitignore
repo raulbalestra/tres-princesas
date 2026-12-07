@@ -1,0 +1,16 @@
+build/
+dist/
+tools/.venv/
+__pycache__/
+.DS_Store
+.env
+game/build/
+game/*.dol
+game/*.elf
+platform/android/local.properties
+platform/android/.gradle/
+platform/android/app/build/
+platform/android/app/.cxx/
+platform/android/build/
+# Fotos/fichas pessoais: guarde aqui se não quiser que subam para o GitHub (ver CUSTOMIZAR.md)
+assets/characters/private/

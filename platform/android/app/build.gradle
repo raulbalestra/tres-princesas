@@ -1,0 +1,40 @@
+apply plugin: 'com.android.application'
+
+// As Três Princesas - Android APK. The native code is the shared game (game/source) plus platform/sdl.
+android {
+    namespace "org.libsdl.app"
+    compileSdk 36
+    ndkVersion "27.1.12297006"
+    defaultConfig {
+        applicationId "br.tresprincesas.jogo"
+        minSdkVersion 21
+        targetSdkVersion 35
+        versionCode 1
+        versionName "0.2"
+        externalNativeBuild {
+            cmake {
+                arguments "-DANDROID_STL=c++_static", "-DSDL_STATIC=OFF", "-DSDL_SHARED=ON"
+                abiFilters 'arm64-v8a', 'x86_64'
+            }
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled false
+            // test builds are signed with the debug key; a store release needs its own key
+            signingConfig signingConfigs.debug
+        }
+    }
+    externalNativeBuild {
+        cmake {
+            path 'jni/CMakeLists.txt'
+            version '3.22.1'
+        }
+    }
+    applicationVariants.all { variant ->
+        tasks["merge${variant.name.capitalize()}Assets"].dependsOn("externalNativeBuild${variant.name.capitalize()}")
+    }
+    lint {
+        abortOnError false
+    }
+}

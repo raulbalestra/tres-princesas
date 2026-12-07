@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<app version="1">
+  <name>As Três Princesas</name>
+  <coder>Equipe As Três Princesas</coder>
+  <version>@VERSION@</version>
+  <release_date>@DATE@</release_date>
+  <short_description>O Reino Perdido - demo</short_description>
+  <long_description>Aventura de plataforma 2.5D com Lara, Estela e Flora.
+Demonstração: Floresta Encantada (fase 1 + minichefe).
+
+Wii Remote de lado: direcional = andar, 2 = pular, 1 = atacar, B = poder, + = pausa.
+Com Nunchuk: analógico, A = pular, B = atacar, Z = poder.
+Controle de GameCube também é suportado. Jogadora 2: aperte 2 no segundo controle.</long_description>
+  <ahb_access/>
+</app>

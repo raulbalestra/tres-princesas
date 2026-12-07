@@ -1,0 +1,6 @@
+assets
+references
+build
+dist
+**/.git
+tools/.venv

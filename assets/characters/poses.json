@@ -1,0 +1,167 @@
+{
+  "_comment": "Crop boxes [x0,y0,x1,y1] in sheet pixels. All gameplay poses face RIGHT. 'scale' = per-pose size correction (1.0 = drawn at the same scale as 'side'). 'portrait' is used only by menus. 'alias' maps an engine pose to another cut-out. Sheets made by tools/make_placeholder_sheets.py.",
+  "lara": {
+    "sheet": "lara.png",
+    "poses": {
+      "side": [
+        0,
+        0,
+        480,
+        416
+      ],
+      "front": [
+        480,
+        0,
+        960,
+        416
+      ],
+      "run": [
+        0,
+        536,
+        480,
+        952
+      ],
+      "jump": [
+        480,
+        536,
+        960,
+        952
+      ],
+      "attack": [
+        960,
+        536,
+        1440,
+        952
+      ],
+      "power": [
+        1440,
+        536,
+        1920,
+        952
+      ],
+      "portrait": [
+        1000,
+        0,
+        1400,
+        520
+      ]
+    },
+    "scale": {
+      "side": 1.0,
+      "front": 1.0,
+      "run": 1.0,
+      "jump": 1.0,
+      "attack": 1.0,
+      "power": 1.0
+    },
+    "height": 86
+  },
+  "estela": {
+    "sheet": "estela.png",
+    "poses": {
+      "side": [
+        0,
+        0,
+        480,
+        416
+      ],
+      "front": [
+        480,
+        0,
+        960,
+        416
+      ],
+      "run": [
+        0,
+        536,
+        480,
+        952
+      ],
+      "jump": [
+        480,
+        536,
+        960,
+        952
+      ],
+      "attack": [
+        960,
+        536,
+        1440,
+        952
+      ],
+      "power": [
+        1440,
+        536,
+        1920,
+        952
+      ],
+      "portrait": [
+        1000,
+        0,
+        1400,
+        520
+      ]
+    },
+    "scale": {
+      "side": 1.0,
+      "front": 1.0,
+      "run": 1.0,
+      "jump": 1.0,
+      "attack": 1.0,
+      "power": 1.0
+    },
+    "height": 80
+  },
+  "flora": {
+    "sheet": "flora.png",
+    "poses": {
+      "side": [
+        0,
+        0,
+        480,
+        416
+      ],
+      "front": [
+        480,
+        0,
+        960,
+        416
+      ],
+      "run": [
+        0,
+        536,
+        480,
+        952
+      ],
+      "jump": [
+        480,
+        536,
+        960,
+        952
+      ],
+      "attack": [
+        960,
+        536,
+        1440,
+        952
+      ],
+      "portrait": [
+        1000,
+        0,
+        1400,
+        520
+      ]
+    },
+    "scale": {
+      "side": 1.0,
+      "front": 1.0,
+      "run": 1.0,
+      "jump": 1.0,
+      "attack": 1.0
+    },
+    "height": 64,
+    "alias": {
+      "power": "front"
+    }
+  }
+}

@@ -1,0 +1,5 @@
+cmake_minimum_required(VERSION 3.16)
+project(TRES_PRINCESAS C ASM)
+set(TP_ROOT ${CMAKE_CURRENT_LIST_DIR}/../../../..)
+add_subdirectory(${TP_ROOT}/vendor/SDL2-2.32.10 SDL)
+add_subdirectory(${TP_ROOT}/platform/sdl game)
