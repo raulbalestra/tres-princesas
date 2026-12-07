@@ -4,6 +4,8 @@
 % title = O Bosque dos Vagalumes
 % theme = day
 % music = forest
+% world_name_en = Enchanted Forest
+% title_en = The Firefly Grove
 # Floresta Encantada - Fase 1 "O Bosque dos Vagalumes"
 # Sections are 18 rows tall and are concatenated left -> right. Lines starting with # are comments.
 # A section starts with a line "@ name". All rows inside a section must have the same width.

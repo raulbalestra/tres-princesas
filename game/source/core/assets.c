@@ -5,6 +5,7 @@
 #include "boss_png.h"
 #include "tiles_png.h"
 #include "logo_png.h"
+#include "logo_en_png.h"
 #include "bg_sky_png.h"
 #include "bg_glow_png.h"
 #include "bg_far_png.h"
@@ -23,7 +24,7 @@
 #include "portrait_estela_png.h"
 #include "portrait_flora_png.h"
 
-Texture tex_sprites, tex_boss, tex_tiles, tex_logo;
+Texture tex_sprites, tex_boss, tex_tiles, tex_logo, tex_logo_en;
 Texture tex_bg[BG_COUNT];
 Texture tex_char[CHAR_COUNT], tex_front[CHAR_COUNT], tex_portrait[CHAR_COUNT];
 
@@ -40,6 +41,7 @@ void assets_load(void) {
     load(&tex_boss, boss_png, "boss");
     load(&tex_tiles, tiles_png, "tiles");
     load(&tex_logo, logo_png, "logo");
+    load(&tex_logo_en, logo_en_png, "logo_en");
     const u8 *bgs[BG_COUNT] = {bg_sky_png, bg_glow_png, bg_far_png, bg_mid_png, bg_near_png, bg_fog_png, bg_rays_png, bg_fg_png};
     for (int i = 0; i < BG_COUNT; i++) load(&tex_bg[i], bgs[i], "bg");
     const u8 *ch[] = {char_lara_png, char_estela_png, char_flora_png};

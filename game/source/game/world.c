@@ -8,9 +8,9 @@
 
 World W;
 #ifdef PLATFORM_SDL
-#define PLAYER2_HINT "J2: aperte A para entrar"
+#define PLAYER2_HINT TR("J2: aperte A para entrar", "P2: press A to join")
 #else
-#define PLAYER2_HINT "J2: aperte 2 para entrar"
+#define PLAYER2_HINT TR("J2: aperte 2 para entrar", "P2: press 2 to join")
 #endif
 
 static int boss_dead_t = 0;
@@ -23,46 +23,64 @@ void world_parallax_menu(void) { par_base = 0; par_theme = THEME_DAY; }
 
 static int level_music(void) { return level_def(lvl_index)->music; }
 
-static const char *SIGN_TEXT_WIIMOTE[2] = {
-    "Direcional: andar   •   2: pular (segure para pular mais alto)",
-    NULL, /* per princess, see power_hint() */
+static const char *SIGN_TEXT_WIIMOTE[2][2] = {
+    {"Direcional: andar   •   2: pular (segure para pular mais alto)", NULL /* per princess, see power_hint() */},
+    {"D-Pad: move   •   2: jump (hold to jump higher)", NULL},
 };
 
 #ifdef PLATFORM_SDL
 bool input_touch_mode(void);
 static const char *sdl_hint(int idx, int ch) {
-    static const char *touch[4] = {
+    static const char *touch[2][4] = {{
         "Setas: andar   •   Pular (segure para pular mais alto)",
         "Atacar: golpe elétrico   •   Poder: arrancada relâmpago (também no ar!)",
         "Atacar: estrela mágica   •   Pular no ar: salto duplo   •   segure Poder no ar: levitar",
         "Atacar: bomba de flores   •   segure Poder: bolha protetora",
-    };
-    static const char *keys[4] = {
+    }, {
+        "Arrows: move   •   Jump (hold to jump higher)",
+        "Attack: electric strike   •   Power: lightning dash (in the air too!)",
+        "Attack: magic star   •   Jump in the air: double jump   •   hold Power in the air: levitate",
+        "Attack: flower bomb   •   hold Power: protective bubble",
+    }};
+    static const char *keys[2][4] = {{
         "Setas: andar   •   Espaço: pular (segure para pular mais alto)",
         "X: golpe elétrico   •   C: arrancada relâmpago (também no ar!)",
         "X: estrela mágica   •   Espaço no ar: salto duplo   •   segure C no ar: levitar",
         "X: bomba de flores   •   segure C: bolha protetora",
-    };
-    const char **t = input_touch_mode() ? touch : keys;
+    }, {
+        "Arrows: move   •   Space: jump (hold to jump higher)",
+        "X: electric strike   •   C: lightning dash (in the air too!)",
+        "X: magic star   •   Space in the air: double jump   •   hold C in the air: levitate",
+        "X: flower bomb   •   hold C: protective bubble",
+    }};
+    const char **t = input_touch_mode() ? touch[g_lang] : keys[g_lang];
     return idx == 0 ? t[0] : t[1 + ch];
 }
 #endif
 
 static const char *power_hint(int ch, bool nunchuk) {
     if (nunchuk) {
-        static const char *n[3] = {
+        static const char *n[2][3] = {{
             "B: golpe elétrico   •   Z: arrancada relâmpago (também no ar!)",
             "B: estrela mágica   •   A no ar: salto duplo   •   segure Z no ar: levitar",
             "B: bomba de flores   •   segure Z: bolha protetora",
-        };
-        return n[ch];
+        }, {
+            "B: electric strike   •   Z: lightning dash (in the air too!)",
+            "B: magic star   •   A in the air: double jump   •   hold Z in the air: levitate",
+            "B: flower bomb   •   hold Z: protective bubble",
+        }};
+        return n[g_lang][ch];
     }
-    static const char *w[3] = {
+    static const char *w[2][3] = {{
         "1: golpe elétrico   •   B: arrancada relâmpago (também no ar!)",
         "1: estrela mágica   •   2 no ar: salto duplo   •   segure B no ar: levitar",
         "1: bomba de flores   •   segure B: bolha protetora",
-    };
-    return w[ch];
+    }, {
+        "1: electric strike   •   B: lightning dash (in the air too!)",
+        "1: magic star   •   2 in the air: double jump   •   hold B in the air: levitate",
+        "1: flower bomb   •   hold B: protective bubble",
+    }};
+    return w[g_lang][ch];
 }
 
 void world_shake(float amount) { W.trauma = fminf(1.0f, W.trauma + amount); }
@@ -116,8 +134,8 @@ void world_start(int main_char, bool assist, int level_idx) {
     boss_dead_t = 0;
     music_fade_to(level_music(), 30);
     char sub[96];
-    snprintf(sub, sizeof sub, "Fase %d-%d — %s", def->world, def->stage, def->title);
-    world_banner(def->world_name, sub, 200);
+    snprintf(sub, sizeof sub, TR("Fase %d-%d — %s", "Stage %d-%d — %s"), def->world, def->stage, LV_TITLE(def));
+    world_banner(LV_WORLD(def), sub, 200);
     netlog("world start: char %d assist %d, %d ents, %d shards", main_char, assist, W.ent_count, W.shards_total);
 }
 
@@ -234,7 +252,7 @@ void world_update(void) {
         player_init(&W.pl[1], 1, ch, p1->x + p1->w / 2 - p1->facing * 30, p1->y + p1->h - 40, W.assist);
         fx_burst(p1->x, p1->y, 16, CHAR_DEFS[ch].color, 4);
         sfx_play(SFX_MENU_OK, 0.9f, 0);
-        world_banner("Jogadora 2 chegou!", CHAR_DEFS[ch].name, 100);
+        world_banner(TR("Jogadora 2 chegou!", "Player 2 joined!"), CHAR_DEFS[ch].name, 100);
     }
 
     W.sign_idx = -1;          /* re-detected by ents_update */
@@ -272,7 +290,7 @@ void world_update(void) {
                 W.boss_started = true;
                 W.gates_closed = true;
                 music_fade_to(MUS_BOSS, 20);
-                world_banner("Tronco Sombrio", "Guardião Corrompido da Floresta", 170);
+                world_banner(TR("Tronco Sombrio", "Shadow Stump"), TR("Guardião Corrompido da Floresta", "Corrupted Guardian of the Forest"), 170);
                 world_shake(0.5f);
                 break;
             }
@@ -303,7 +321,7 @@ void world_update(void) {
     if (W.state == WS_COMPLETE) {
         if (W.state_t == 1) {
             music_play(MUS_VICTORY, false);
-            world_banner("Fase concluída!", "O primeiro fragmento do Reino brilha outra vez", 300);
+            world_banner(TR("Fase concluída!", "Stage clear!"), TR("O primeiro fragmento do Reino brilha outra vez", "The first shard of the Kingdom shines again"), 300);
             for (int i = 0; i < MAX_PLAYERS; i++)
                 if (W.pl[i].active) { W.pl[i].state = PS_VICTORY; W.pl[i].state_t = 0; }
         }
@@ -403,7 +421,7 @@ static void draw_hud(void) {
         r_sprite(&tex_sprites, s, cx + 20 + i * 30, 30, s->w / 2.0f, s->h / 2.0f, 0.8f, 0.8f, 0, 0, 0xFFFFFFFF);
     }
     if (W.boss_idx >= 0) boss_hud(&W.ents[W.boss_idx]);
-    if (W.assist) text_draw(FONT_UI, "Modo Assistido", 18, SCREEN_H - 30, 0.6f, RGBA(255, 210, 230, 200));
+    if (W.assist) text_draw(FONT_UI, TR("Modo Assistido", "Assist Mode"), 18, SCREEN_H - 30, 0.6f, RGBA(255, 210, 230, 200));
 }
 
 static void draw_banner(void) {
@@ -420,13 +438,13 @@ static void draw_banner(void) {
 
 static void draw_sign(void) {
     if (W.sign_alpha < 0.02f || W.sign_show < 0) return;
-    const char *txt = W.sign_show == 0 ? SIGN_TEXT_WIIMOTE[0] : power_hint(W.pl[0].ch, pads[0].nunchuk);
-    if (W.sign_show == 0 && pads[0].nunchuk) txt = "Analógico: andar   •   A: pular (segure para pular mais alto)";
+    const char *txt = W.sign_show == 0 ? SIGN_TEXT_WIIMOTE[g_lang][0] : power_hint(W.pl[0].ch, pads[0].nunchuk);
+    if (W.sign_show == 0 && pads[0].nunchuk) txt = TR("Analógico: andar   •   A: pular (segure para pular mais alto)", "Stick: move   •   A: jump (hold to jump higher)");
 #ifdef PLATFORM_SDL
     txt = sdl_hint(W.sign_show == 0 ? 0 : 1, W.pl[0].ch);
 #endif
     const LevelDef *def = level_def(lvl_index);
-    if (W.sign_show < 4 && def->signs[W.sign_show]) txt = def->signs[W.sign_show];
+    if (W.sign_show < 4 && def->signs[W.sign_show]) txt = LV_SIGN(def, W.sign_show);
     float w = fminf(SCREEN_W - 60, text_width(FONT_UI, txt, 0.8f) + 50);
     float y = SCREEN_H - 96 + (1 - W.sign_alpha) * 30;
     r_panel(&tex_sprites, sprite_rect(SPRITES_PANEL), 16, SCREEN_W / 2.0f - w / 2, y, w, 52, col_alpha(0xFFFFFFFF, W.sign_alpha));
@@ -437,8 +455,10 @@ static void draw_pause(void) {
     r_rect(0, 0, SCREEN_W, SCREEN_H, RGBA(20, 10, 35, 150));
     float w = 340, h = 230, x = SCREEN_W / 2.0f - w / 2, y = 120;
     r_panel(&tex_sprites, sprite_rect(SPRITES_PANEL), 16, x, y, w, h, 0xFFFFFFFF);
-    text_draw_center(FONT_TITLE, "Pausa", SCREEN_W / 2.0f, y + 18, 1.0f, RGBA(255, 236, 170, 255));
-    static const char *opts[3] = {"Continuar", "Voltar ao ponto de controle", "Sair para o mapa"};
+    text_draw_center(FONT_TITLE, TR("Pausa", "Paused"), SCREEN_W / 2.0f, y + 18, 1.0f, RGBA(255, 236, 170, 255));
+    static const char *opts_l[2][3] = {{"Continuar", "Voltar ao ponto de controle", "Sair para o mapa"},
+                                       {"Continue", "Back to checkpoint", "Quit to map"}};
+    const char *const *opts = opts_l[g_lang];
     for (int i = 0; i < 3; i++) {
         bool sel = W.pause_sel == i;
         float oy = y + 84 + i * 42;

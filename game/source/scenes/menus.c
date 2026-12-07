@@ -50,7 +50,7 @@ static void prompt(const char *txt, float y) {
 #ifdef PLATFORM_SDL
     /* phone / computer: no Wii button icons */
     char buf[128];
-    snprintf(buf, sizeof buf, "%s: %s", input_touch_mode() ? "Toque em Pular" : "Espaço ou Enter", txt);
+    snprintf(buf, sizeof buf, "%s: %s", input_touch_mode() ? TR("Toque em Pular", "Tap Jump") : TR("Espaço ou Enter", "Space or Enter"), txt);
     text_draw_center(FONT_UI, buf, SCREEN_W / 2.0f, y, 1.0f, col_alpha(0xFFFFFFFF, a));
     return;
 #endif
@@ -74,6 +74,10 @@ void title_update(void) {
     audio_update();
     ambient_screen();
     particles_update();
+    if (t_scene > 30 && (input_any_pressed() & (BTN_LEFT | BTN_RIGHT))) {   /* language */
+        save_set_lang(!g_lang);
+        sfx_play(SFX_MENU_MOVE, 1.0f, 0);
+    }
     if (t_scene > 30 && (input_any_pressed() & (BTN_OK | BTN_PAUSE | BTN_POWER))) {
         sfx_play(SFX_MENU_OK, 1.0f, 0);
         fx_burst(SCREEN_W / 2.0f, 200, 1, 0, 0);
@@ -103,7 +107,7 @@ void title_draw(void) {
     }
     /* logo */
     float li = clampf(t_scene / 40.0f, 0, 1);
-    const Texture *lg = &tex_logo;
+    const Texture *lg = g_lang ? &tex_logo_en : &tex_logo;
     SrcRect ls = {0, 0, lg->img->w, lg->img->h};
     float bob = sinf(g_frame * 0.03f) * 4;
     float ls_scale = 0.8f + 0.2f * easeOutBack(li);
@@ -112,8 +116,9 @@ void title_draw(void) {
         particle_spawn(SPRITES_P_SPARK, SCREEN_W / 2.0f + rng_range(-220, 220), 112 + rng_range(-70, 70), 0, -0.2f, 30, rng_range(10, 18),
                        RGBA(255, 240, 200, 255), PF_ADD | PF_SPIN | PF_SCREEN | PF_FRONT);
     particles_draw(true);
-    if (t_scene > 60) prompt("Pressione para começar", 222);
-    text_draw_center(FONT_UI, "Mundo 1 — Floresta Encantada   •   v0.2", SCREEN_W / 2.0f, SCREEN_H - 26, 0.6f, RGBA(255, 255, 255, 170));
+    if (t_scene > 60) prompt(TR("Pressione para começar", "Press to start"), 222);
+    if (t_scene > 60) text_draw(FONT_UI, g_lang ? "<  English  >" : "<  Português  >", 18, 12, 0.7f, RGBA(255, 236, 170, 230));
+    text_draw_center(FONT_UI, TR("Mundo 1 — Floresta Encantada   •   v0.2", "World 1 — Enchanted Forest   •   v0.2"), SCREEN_W / 2.0f, SCREEN_H - 26, 0.6f, RGBA(255, 255, 255, 170));
 }
 
 /* ---------------------------------------------------------------- select */
@@ -122,13 +127,19 @@ static bool assist[3] = {false, false, true};
 static float card_anim[3];
 static int confirm_t = -1;
 
-static const char *ABILITY[3][3] = {
+static const char *ABILITY_L[2][3][3] = {{
     {"Corrida mais rápida do reino", "Golpe elétrico em sequência", "Arrancada relâmpago, até no ar"},
     {"Salto duplo estrelado", "Estrelas mágicas à distância", "Levitação: segure o poder no ar"},
     {"Bombas de flores que purificam", "Bolha protetora contra tudo", "Ideal para pequenas aventureiras"},
-};
+}, {
+    {"Fastest runner in the kingdom", "Electric strike combo", "Lightning dash, even in the air"},
+    {"Starry double jump", "Magic stars from afar", "Levitate: hold power in the air"},
+    {"Purifying flower bombs", "Protective bubble against everything", "Perfect for little adventurers"},
+}};
+#define ABILITY ABILITY_L[g_lang]
 static const int STATS[3][3] = {{5, 3, 2}, {3, 5, 3}, {2, 3, 5}};
-static const char *STAT_NAMES[3] = {"Velocidade", "Salto", "Defesa"};
+static const char *STAT_NAMES_L[2][3] = {{"Velocidade", "Salto", "Defesa"}, {"Speed", "Jump", "Defense"}};
+#define STAT_NAMES STAT_NAMES_L[g_lang]
 
 void select_enter(void) {
     t_scene = 0;
@@ -167,7 +178,7 @@ void select_update(void) {
 void select_draw(void) {
     backdrop(400 + t_scene * 0.3f, 0.35f);
     particles_draw(false);
-    text_draw_center(FONT_TITLE, "Escolha sua princesa", SCREEN_W / 2.0f, 26, 1.0f, RGBA(255, 236, 170, 255));
+    text_draw_center(FONT_TITLE, TR("Escolha sua princesa", "Choose your princess"), SCREEN_W / 2.0f, 26, 1.0f, RGBA(255, 236, 170, 255));
     float sp = fminf(240, SCREEN_W * 0.28f);
     for (int i = 0; i < 3; i++) {
         float a = card_anim[i];
@@ -193,7 +204,7 @@ void select_draw(void) {
     /* details panel */
     float pw = fminf(SCREEN_W - 40, 600), px = SCREEN_W / 2.0f - pw / 2, py = 330;
     r_panel(&tex_sprites, sprite_rect(SPRITES_PANEL), 16, px, py, pw, 128, 0xFFFFFFFF);
-    text_draw(FONT_UI, CHAR_DEFS[sel].title, px + 22, py + 12, 0.95f, CHAR_DEFS[sel].color);
+    text_draw(FONT_UI, CHAR_TITLE(sel), px + 22, py + 12, 0.95f, CHAR_DEFS[sel].color);
     for (int k = 0; k < 3; k++) text_printf(FONT_UI, px + 22, py + 42 + k * 24, 0.78f, 0xFFFFFFFF, "★ %s", ABILITY[sel][k]);
     for (int k = 0; k < 3; k++) {
         float sx = px + pw - 210, sy = py + 16 + k * 24;
@@ -203,10 +214,10 @@ void select_draw(void) {
     }
     float ay = py + 92;
     text_printf(FONT_UI, px + pw - 210, ay, 0.72f, assist[sel] ? RGBA(255, 210, 230, 255) : RGBA(190, 180, 200, 255),
-                "Modo Assistido: %s", assist[sel] ? "Ligado" : "Desligado");
-    text_draw(FONT_UI, "(cima/baixo)", px + pw - 210, ay + 16, 0.55f, RGBA(190, 180, 200, 200));
+                TR("Modo Assistido: %s", "Assist Mode: %s"), assist[sel] ? TR("Ligado", "On") : TR("Desligado", "Off"));
+    text_draw(FONT_UI, TR("(cima/baixo)", "(up/down)"), px + pw - 210, ay + 16, 0.55f, RGBA(190, 180, 200, 200));
     particles_draw(true);
-    if (confirm_t < 0) prompt("Confirmar", SCREEN_H - 30);
+    if (confirm_t < 0) prompt(TR("Confirmar", "Confirm"), SCREEN_H - 30);
 }
 
 /* ---------------------------------------------------------------- results */
@@ -255,19 +266,19 @@ void results_draw(void) {
     draw_front(W.main_char, SCREEN_W * 0.24f, SCREEN_H - 50, 1.0f, bounce, 0xFFFFFFFF);
     float pw = fminf(420, SCREEN_W * 0.55f), px = SCREEN_W * 0.62f - pw / 2, py = 70;
     r_panel(&tex_sprites, sprite_rect(SPRITES_PANEL), 16, px, py, pw, 330, 0xFFFFFFFF);
-    text_draw_center(FONT_TITLE, "Fase Concluída!", px + pw / 2, py + 16, 1.0f, RGBA(255, 236, 170, 255));
+    text_draw_center(FONT_TITLE, TR("Fase Concluída!", "Stage Clear!"), px + pw / 2, py + 16, 1.0f, RGBA(255, 236, 170, 255));
     {
         const LevelDef *d = level_def(lvl_index);
         char line[128];
-        snprintf(line, sizeof line, "%s — %d-%d %s", d->world_name, d->world, d->stage, d->title);
+        snprintf(line, sizeof line, "%s — %d-%d %s", LV_WORLD(d), d->world, d->stage, LV_TITLE(d));
         text_draw_center(FONT_UI, line, px + pw / 2, py + 58, 0.7f, RGBA(220, 210, 235, 255));
     }
     float ly = py + 100;
     const SrcRect *sh = sprite_rect(SPRITES_SHARD);
     r_sprite(&tex_sprites, sh, px + 40, ly + 12, sh->w / 2.0f, sh->h / 2.0f, 1.2f, 1.2f, 0, 0, 0xFFFFFFFF);
-    text_printf(FONT_UI, px + 64, ly, 1.0f, 0xFFFFFFFF, "Fragmentos: %d / %d", (int)shown_shards, W.shards_total);
+    text_printf(FONT_UI, px + 64, ly, 1.0f, 0xFFFFFFFF, TR("Fragmentos: %d / %d", "Shards: %d / %d"), (int)shown_shards, W.shards_total);
     ly += 46;
-    text_draw(FONT_UI, "Selos Reais:", px + 30, ly, 1.0f, 0xFFFFFFFF);
+    text_draw(FONT_UI, TR("Selos Reais:", "Royal Seals:"), px + 30, ly, 1.0f, 0xFFFFFFFF);
     for (int i = 0; i < 3; i++) {
         float pop = clampf((t_scene - 70 - i * 15) / 12.0f, 0, 1);
         bool got = (W.seal_mask >> i) & 1;
@@ -277,7 +288,7 @@ void results_draw(void) {
     }
     ly += 46;
     int secs = W.timer_frames / 60;
-    text_printf(FONT_UI, px + 30, ly, 1.0f, 0xFFFFFFFF, "Tempo: %d:%02d", secs / 60, secs % 60);
+    text_printf(FONT_UI, px + 30, ly, 1.0f, 0xFFFFFFFF, TR("Tempo: %d:%02d", "Time: %d:%02d"), secs / 60, secs % 60);
     ly += 46;
     float pct = W.shards_total ? (float)W.shards / W.shards_total : 0;
     int stars = 1 + (pct >= 0.7f) + (W.seals >= 3 && pct >= 0.9f);
@@ -288,13 +299,19 @@ void results_draw(void) {
         r_sprite(&tex_sprites, st, px + pw / 2 - 50 + i * 50, ly + 14, st->w / 2.0f, st->h / 2.0f, sc, sc, 0, 0,
                  i < stars ? 0xFFFFFFFF : RGBA(80, 60, 100, 255));
     }
-    if (new_record && g_save_ok) text_draw_center(FONT_UI, "Novo recorde salvo no cartão SD!", px + pw / 2, py + 296, 0.7f, RGBA(255, 220, 150, 255));
+    if (new_record && g_save_ok) text_draw_center(FONT_UI,
+#ifdef PLATFORM_SDL
+        TR("Novo recorde salvo!", "New record saved!"),
+#else
+        TR("Novo recorde salvo no cartão SD!", "New record saved to the SD card!"),
+#endif
+        px + pw / 2, py + 296, 0.7f, RGBA(255, 220, 150, 255));
     particles_draw(true);
     if (first_clear && lvl_index + 1 < level_count() && level_def(lvl_index + 1)->world == level_def(lvl_index)->world)
-        text_draw_center(FONT_UI, "Nova fase liberada no mapa!", SCREEN_W / 2.0f, 22, 0.85f, RGBA(255, 236, 170, 255));
+        text_draw_center(FONT_UI, TR("Nova fase liberada no mapa!", "New stage unlocked on the map!"), SCREEN_W / 2.0f, 22, 0.85f, RGBA(255, 236, 170, 255));
     else if (first_clear)
-        text_draw_center(FONT_UI, "Um pedaço da Coroa da Aurora voltou a brilhar!", SCREEN_W / 2.0f, 22, 0.85f, RGBA(255, 236, 170, 255));
-    if (t_scene > 90) prompt("Continuar", SCREEN_H - 32);
+        text_draw_center(FONT_UI, TR("Um pedaço da Coroa da Aurora voltou a brilhar!", "A piece of the Crown of Dawn shines again!"), SCREEN_W / 2.0f, 22, 0.85f, RGBA(255, 236, 170, 255));
+    if (t_scene > 90) prompt(TR("Continuar", "Continue"), SCREEN_H - 32);
 }
 
 /* ---------------------------------------------------------------- map */
@@ -375,7 +392,7 @@ void map_draw(void) {
     map_world_range(&first, &n);
     const LevelDef *cur = level_def(g_selected_level);
     char buf[128];
-    snprintf(buf, sizeof buf, "Mundo %d — %s", cur->world, cur->world_name);
+    snprintf(buf, sizeof buf, TR("Mundo %d — %s", "World %d — %s"), cur->world, LV_WORLD(cur));
     text_draw_center(FONT_TITLE, buf, SCREEN_W / 2.0f, 26, 1.0f, RGBA(255, 236, 170, 255));
 
     /* dotted path */
@@ -408,7 +425,7 @@ void map_draw(void) {
         r_sprite(&tex_sprites, ic, x, y, ic->w / 2.0f, ic->h / 2.0f, sc, sc, 0, 0, open ? 0xFFFFFFFF : RGBA(90, 90, 110, 255));
         snprintf(buf, sizeof buf, "%d-%d", level_def(idx)->world, level_def(idx)->stage);
         text_draw_center(FONT_UI, buf, x, y + 26, 0.8f, open ? 0xFFFFFFFF : RGBA(150, 140, 160, 255));
-        if (stage_info(idx).boss) text_draw_center(FONT_UI, "Chefe!", x, y - 50, 0.65f, open ? RGBA(255, 150, 150, 255) : RGBA(140, 110, 120, 255));
+        if (stage_info(idx).boss) text_draw_center(FONT_UI, TR("Chefe!", "Boss!"), x, y - 50, 0.65f, open ? RGBA(255, 150, 150, 255) : RGBA(140, 110, 120, 255));
     }
     /* the princess hops along the path */
     {
@@ -422,31 +439,33 @@ void map_draw(void) {
     }
     /* next world teaser */
     if (first + n >= level_count()) {
-        static const char *NEXT[5] = {"Cavernas de Cristal", "Ilhas Celestiais", "Fortaleza de Fogo", "O Reino Perdido", ""};
+        static const char *NEXT_L[2][5] = {{"Cavernas de Cristal", "Ilhas Celestiais", "Fortaleza de Fogo", "O Reino Perdido", ""},
+                                            {"Crystal Caverns", "Sky Islands", "Fire Fortress", "The Lost Kingdom", ""}};
+        const char *const *NEXT = NEXT_L[g_lang];
         int w = cur->world;
         if (w >= 1 && w <= 4) {
-            snprintf(buf, sizeof buf, "Próximo: Mundo %d — %s (em breve)", w + 1, NEXT[w - 1]);
+            snprintf(buf, sizeof buf, TR("Próximo: Mundo %d — %s (em breve)", "Next: World %d — %s (coming soon)"), w + 1, NEXT[w - 1]);
             text_draw_center(FONT_UI, buf, SCREEN_W / 2.0f, 70, 0.7f, RGBA(210, 200, 230, 210));
         }
     }
     /* stage card */
     float pw = fminf(SCREEN_W - 40, 520), px = SCREEN_W / 2.0f - pw / 2, py = 334;
     r_panel(&tex_sprites, sprite_rect(SPRITES_PANEL), 16, px, py, pw, 104, 0xFFFFFFFF);
-    snprintf(buf, sizeof buf, "Fase %d-%d — %s", cur->world, cur->stage, cur->title);
+    snprintf(buf, sizeof buf, TR("Fase %d-%d — %s", "Stage %d-%d — %s"), cur->world, cur->stage, LV_TITLE(cur));
     text_draw(FONT_UI, buf, px + 22, py + 12, 0.95f, RGBA(255, 236, 170, 255));
     SaveLevel *sl = &g_save.lv[g_selected_level];
     StageInfo si = stage_info(g_selected_level);
-    text_printf(FONT_UI, px + 22, py + 46, 0.8f, 0xFFFFFFFF, "Fragmentos: %d / %d", sl->best_shards, si.shards);
-    text_draw(FONT_UI, "Selos:", px + 22, py + 72, 0.8f, 0xFFFFFFFF);
+    text_printf(FONT_UI, px + 22, py + 46, 0.8f, 0xFFFFFFFF, TR("Fragmentos: %d / %d", "Shards: %d / %d"), sl->best_shards, si.shards);
+    text_draw(FONT_UI, TR("Selos:", "Seals:"), px + 22, py + 72, 0.8f, 0xFFFFFFFF);
     for (int i = 0; i < 3; i++) {
         const SrcRect *s2 = sprite_rect((sl->seal_mask >> i) & 1 ? SPRITES_SEAL : SPRITES_SEAL_EMPTY);
         r_sprite(&tex_sprites, s2, px + 100 + i * 30, py + 82, s2->w / 2.0f, s2->h / 2.0f, 0.8f, 0.8f, 0, 0, 0xFFFFFFFF);
     }
     if (sl->best_time_frames) {
         int secs = sl->best_time_frames / 60;
-        text_printf(FONT_UI, px + pw - 170, py + 46, 0.8f, 0xFFFFFFFF, "Recorde: %d:%02d", secs / 60, secs % 60);
+        text_printf(FONT_UI, px + pw - 170, py + 46, 0.8f, 0xFFFFFFFF, TR("Recorde: %d:%02d", "Best: %d:%02d"), secs / 60, secs % 60);
     }
-    if (sl->cleared) text_draw(FONT_UI, "Concluída!", px + pw - 170, py + 72, 0.8f, RGBA(170, 255, 170, 255));
+    if (sl->cleared) text_draw(FONT_UI, TR("Concluída!", "Cleared!"), px + pw - 170, py + 72, 0.8f, RGBA(170, 255, 170, 255));
     particles_draw(true);
-    if (t_scene > 20) prompt("Jogar", SCREEN_H - 30);
+    if (t_scene > 20) prompt(TR("Jogar", "Play"), SCREEN_H - 30);
 }

@@ -7,9 +7,9 @@
 
 /* max_speed accel decel air_accel jump_vel gravity max_fall hp hit_w hit_h name title color */
 const CharDef CHAR_DEFS[3] = {
-    {4.6f, 0.42f, 0.55f, 0.34f, -11.6f, 0.56f, 9.5f, 8, 22, 58, "Lara", "Princesa da Velocidade", RGBA(110, 190, 255, 255)},
-    {4.0f, 0.38f, 0.50f, 0.33f, -11.4f, 0.52f, 8.5f, 8, 22, 56, "Estela", "Princesa das Estrelas", RGBA(200, 150, 255, 255)},
-    {3.7f, 0.36f, 0.50f, 0.33f, -11.4f, 0.54f, 8.5f, 8, 22, 46, "Flora", "Princesa da Natureza", RGBA(255, 150, 200, 255)},
+    {4.6f, 0.42f, 0.55f, 0.34f, -11.6f, 0.56f, 9.5f, 8, 22, 58, "Lara", "Princesa da Velocidade", RGBA(110, 190, 255, 255), "Princess of Speed"},
+    {4.0f, 0.38f, 0.50f, 0.33f, -11.4f, 0.52f, 8.5f, 8, 22, 56, "Estela", "Princesa das Estrelas", RGBA(200, 150, 255, 255), "Princess of Stars"},
+    {3.7f, 0.36f, 0.50f, 0.33f, -11.4f, 0.54f, 8.5f, 8, 22, 46, "Flora", "Princesa da Natureza", RGBA(255, 150, 200, 255), "Princess of Nature"},
 };
 
 #define COYOTE_FRAMES 10

@@ -6,6 +6,10 @@
 % music = forest
 % sign0 = Suba até a copa! Os galhos de madeira deixam passar por baixo.
 % sign1 = Cogumelo saltitante: pule em cima. Segure o pulo para ir bem alto!
+% world_name_en = Enchanted Forest
+% title_en = The Giant Treetops
+% sign0_en = Climb to the treetops! You can jump up through the wooden branches.
+% sign1_en = Bouncy mushroom: jump on it. Hold jump to go really high!
 # 1-3: vertical climb. Generated once by a script, now edited by hand.
 @ copa
 ##................................##

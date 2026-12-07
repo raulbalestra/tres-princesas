@@ -11,6 +11,8 @@
 extern int SCREEN_W;            /* 640 (4:3) or 854 (16:9 logical, squeezed into the 640 framebuffer) */
 extern float g_dt;              /* frame scale: 1.0 at 60 Hz, 1.2 at 50 Hz */
 extern u32 g_frame;             /* global frame counter */
+extern int g_lang;              /* 0 = Português, 1 = English (saved; see save.c) */
+#define TR(pt, en) (g_lang ? (en) : (pt))
 extern bool g_debug;            /* debug overlay visible */
 
 #define PI_F 3.14159265f

@@ -19,7 +19,9 @@ typedef struct {
     float hit_w, hit_h;
     const char *name, *title;
     u32 color;                  /* signature colour (particles, UI) */
+    const char *title_en;
 } CharDef;
+#define CHAR_TITLE(i) TR(CHAR_DEFS[i].title, CHAR_DEFS[i].title_en)
 extern const CharDef CHAR_DEFS[3];
 
 typedef struct {

@@ -31,4 +31,9 @@ typedef struct {
     const LevelEnt *ents; int ent_count;
     const LevelDeco *deco; int deco_count;
     const char *signs[4];   /* per-stage sign texts (NULL = built-in controls / power hints) */
+    const char *world_name_en, *title_en, *signs_en[4];   /* English (NULL = use the Portuguese text) */
 } LevelDef;
+/* localized level texts (g_lang from core.h) */
+#define LV_WORLD(d) ((g_lang && (d)->world_name_en) ? (d)->world_name_en : (d)->world_name)
+#define LV_TITLE(d) ((g_lang && (d)->title_en) ? (d)->title_en : (d)->title)
+#define LV_SIGN(d, i) ((g_lang && (d)->signs_en[i]) ? (d)->signs_en[i] : (d)->signs[i])

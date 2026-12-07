@@ -210,7 +210,7 @@ void boss_update(Ent *e) {
             e->active = false;
             W.boss_dead = true;
             W.gates_closed = false;
-            world_banner("Tronco Sombrio purificado!", "O caminho para o portal está aberto", 200);
+            world_banner(TR("Tronco Sombrio purificado!", "Shadow Stump purified!"), TR("O caminho para o portal está aberto", "The way to the portal is open"), 200);
             return;
         }
         return;
@@ -253,7 +253,7 @@ void boss_damage(Ent *e, int dmg, float from_x) {
         B.cycle = 0;
         set_state(e, B_PHASE);
         sfx_play(SFX_ROAR, 1.0f, 0);
-        world_banner(new_phase == 2 ? "O Tronco se enfurece!" : "Fúria final!", NULL, 90);
+        world_banner(new_phase == 2 ? TR("O Tronco se enfurece!", "The Stump is enraged!") : TR("Fúria final!", "Final fury!"), NULL, 90);
     }
 }
 
@@ -307,7 +307,7 @@ void boss_draw(Ent *e) {
 void boss_hud(Ent *e) {
     if (!W.boss_started || W.boss_dead) return;
     float w = 360, x = SCREEN_W / 2.0f - w / 2, y = SCREEN_H - 50;
-    text_draw_center(FONT_TITLE, "Tronco Sombrio", SCREEN_W / 2.0f, y - 30, 0.6f, RGBA(255, 230, 180, 255));
+    text_draw_center(FONT_TITLE, TR("Tronco Sombrio", "Shadow Stump"), SCREEN_W / 2.0f, y - 30, 0.6f, RGBA(255, 230, 180, 255));
     r_rect(x - 3, y - 3, w + 6, 18, RGBA(30, 15, 40, 220));
     float frac = e->active ? clampf(e->hp / (float)B.max_hp, 0, 1) : 0;
     r_rect_grad(x, y, w * frac, 12, RGBA(200, 120, 255, 255), RGBA(110, 40, 170, 255));

@@ -58,7 +58,7 @@ Para testar sem o Wii. **Não conta como "validado no console"** — o alvo cont
 - Android: `scripts/build-android.sh` (com o emulador aberto). Botões na tela: direcional à esquerda,
   Pular/Atacar/Poder à direita, "II" pausa. O voltar do Android também pausa.
 - Ganchos de teste (variáveis de ambiente, Mac): `TP_LEVEL=fase,princesa` entra direto na fase,
-  `TP_SHOTS=quadros` salva `build/shot_N.bmp` e sai, `TP_TOUCH=1` mostra os botões de toque,
+  `TP_SHOTS=quadros` salva `build/shot_N.bmp` e sai, `TP_TOUCH=1` mostra os botões de toque, `TP_LANG=0|1` força português/inglês,
   `TP_HIDE_CHARS=1` esconde as personagens (para capturas sem as fotos das crianças).
 - Save: `SDL_GetPrefPath` (Mac: `~/Library/Application Support/...`; Android: dados do app).
 

@@ -33,11 +33,12 @@ typedef struct {
 typedef struct {
     u32 magic;
     u16 version;               /* 3 (v2 had no lake stage at index 1) */
-    u16 reserved;
+    u16 reserved;              /* language: 0 = not chosen, 1 = Português, 2 = English */
     SaveLevel lv[SAVE_MAX_LEVELS];
 } SaveData;
 extern SaveData g_save;
 extern bool g_save_ok;
 void save_init(void);
 bool save_write(void);
+void save_set_lang(int lang);
 bool save_level_unlocked(int idx);

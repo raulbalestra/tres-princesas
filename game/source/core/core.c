@@ -9,6 +9,7 @@ int SCREEN_W = 640;
 float g_dt = 1.0f;
 u32 g_frame = 0;
 bool g_debug = GAME_DEBUG;
+int g_lang = 0;
 
 static u32 rng_state = 0x9E3779B9u;
 

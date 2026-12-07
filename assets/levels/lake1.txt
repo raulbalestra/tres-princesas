@@ -7,6 +7,11 @@
 % sign0 = Uma parede rachada no salão afundado... será que dá para passar nadando?
 % sign1 = Na água você nada! Aperte o pulo várias vezes para subir. Segure baixo para mergulhar.
 % sign2 = Na superfície, aperte o pulo para saltar da água. Bolhas que sobem do fundo levam você para cima!
+% world_name_en = Enchanted Forest
+% title_en = The Bubble Lake
+% sign0_en = A cracked wall in the sunken hall... could you swim through it?
+% sign1_en = In the water you swim! Press jump again and again to rise. Hold down to dive.
+% sign2_en = At the surface, press jump to leap out of the water. Bubbles rising from the bottom carry you up!
 # 1-2: lake stage (swimming). ':' = deep water, p = fish, j = jellyfish, c = bubble current.
 # Generated once by a script, now edited by hand.
 @ margem

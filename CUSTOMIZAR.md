@@ -1,5 +1,7 @@
 # Customizar o jogo
 
+[English](CUSTOMIZE.md) · **Português**
+
 O projeto foi feito para cada um adaptar para a própria família. O caminho mais fácil:
 
 1. Instale o [Claude Code](https://claude.com/claude-code) e abra esta pasta no terminal: `claude`.

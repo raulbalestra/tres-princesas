@@ -6,6 +6,10 @@
 % music = forest
 % sign0 = Vitórias-régias afundam devagar quando você fica em cima. Pule logo para a próxima!
 % sign1 = O guardião da floresta está logo à frente. Coragem, princesa!
+% world_name_en = Enchanted Forest
+% title_en = The Lantern Swamp
+% sign0_en = Water lilies sink slowly when you stand on them. Jump to the next one quickly!
+% sign1_en = The forest guardian is just ahead. Be brave, princess!
 # 1-3: night swamp. Generated once by a script, now edited by hand.
 @ margem
 ........................................

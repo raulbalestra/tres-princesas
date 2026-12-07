@@ -256,7 +256,10 @@ def write_index(infos):
         out.append(f"  {{{cstr(i['name'])}, {int(m['world'])}, {int(m['stage'])}, {cstr(m['world_name'])}, {cstr(m['title'])}, "
                    f"{THEMES[m.get('theme', 'day')]}, {MUSIC[m.get('music', 'forest')]}, {up}_W, {up}_H, "
                    f"&{up}_COL[0][0], &{up}_VIS[0][0], {up}_ENTS, {up}_ENT_COUNT, {up}_DECO, {up}_DECO_COUNT, "
-                   "{" + ", ".join(cstr(m[f"sign{k}"]) if f"sign{k}" in m else "NULL" for k in range(4)) + "}},")
+                   "{" + ", ".join(cstr(m[f"sign{k}"]) if f"sign{k}" in m else "NULL" for k in range(4)) + "}, "
+                   f"{cstr(m['world_name_en']) if 'world_name_en' in m else 'NULL'}, "
+                   f"{cstr(m['title_en']) if 'title_en' in m else 'NULL'}, "
+                   "{" + ", ".join(cstr(m[f"sign{k}_en"]) if f"sign{k}_en" in m else "NULL" for k in range(4)) + "}},")
     out.append("};")
     open(os.path.join(GEN, "levels.h"), "w").write("\n".join(out) + "\n")
     print(f"[level] index: {len(infos)} stages -> gen/levels.h")

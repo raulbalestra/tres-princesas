@@ -9,7 +9,8 @@
 #include "assets.h"
 #include "debug.h"
 
-int SCREEN_W = 640; float g_dt = 1.0f; u32 g_frame = 0; bool g_debug = false;
+int SCREEN_W = 640; float g_dt = 1.0f; int g_lang = 0;
+u32 g_frame = 0; bool g_debug = false;
 static u32 rs = 0x12345678u;
 void rng_seed(u32 s) { rs = s ? s : 1; }
 u32 rng_u32(void) { u32 x = rs; x ^= x << 13; x ^= x >> 17; x ^= x << 5; return rs = x; }
@@ -19,7 +20,7 @@ u64 time_ms(void) { struct timeval tv; gettimeofday(&tv, 0); return tv.tv_sec * 
 
 float cam_x, cam_y, shake_x, shake_y; int r_stat_draws, r_stat_quads;
 static GRRLIB_texImg dummy_img = {512, 512, 0, 0};
-Texture tex_sprites = {&dummy_img, 1, 1}, tex_boss = {&dummy_img, 1, 1}, tex_tiles = {&dummy_img, 1, 1}, tex_logo = {&dummy_img, 1, 1};
+Texture tex_sprites = {&dummy_img, 1, 1}, tex_boss = {&dummy_img, 1, 1}, tex_tiles = {&dummy_img, 1, 1}, tex_logo = {&dummy_img, 1, 1}, tex_logo_en = {&dummy_img, 1, 1};
 Texture tex_bg[BG_COUNT], tex_char[CHAR_COUNT], tex_front[CHAR_COUNT], tex_portrait[CHAR_COUNT];
 static SrcRect dummy = {0, 0, 16, 16};
 void assets_load(void) {

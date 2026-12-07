@@ -47,7 +47,30 @@ bool save_level_unlocked(int idx) {
     return g_save.lv[idx - 1].cleared != 0;
 }
 
+/* default language before any choice is saved: the device language on Mac/Android/Linux; the Wii has no
+ * Portuguese system setting, so it starts in Portuguese (change it on the title screen) */
+static int lang_default(void) {
+#ifdef PLATFORM_SDL
+    int en = 1;
+    SDL_Locale *loc = SDL_GetPreferredLocales();
+    if (loc) {
+        if (loc[0].language && loc[0].language[0] == 'p' && loc[0].language[1] == 't') en = 0;
+        SDL_free(loc);
+    }
+    return en;
+#else
+    return 0;
+#endif
+}
+
+void save_set_lang(int lang) {
+    g_lang = lang ? 1 : 0;
+    g_save.reserved = (u16)(g_lang + 1);
+    save_write();
+}
+
 void save_init(void) {
+    g_lang = lang_default();
     memset(&g_save, 0, sizeof g_save);
     g_save.magic = SAVE_MAGIC;
     g_save.version = 3;
@@ -77,6 +100,7 @@ void save_init(void) {
         g_save.lv[0].best_time_frames = old.best_time_frames;
         netlog("save: migrated v1 -> v2");
     }
+    if (g_save.reserved == 1 || g_save.reserved == 2) g_lang = g_save.reserved - 1;
     int cleared = 0;
     for (int i = 0; i < SAVE_MAX_LEVELS; i++) cleared += g_save.lv[i].cleared != 0;
     netlog("save: loaded (%d stages cleared)", cleared);

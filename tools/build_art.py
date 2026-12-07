@@ -10,7 +10,7 @@ Outputs (game/data/*.png) and headers (game/source/gen/*.h):
   tiles.png               32x32 autotiles (16 ground + 16 stone variants) + specials
   sprites.png + atlas_sprites.h   enemies, pickups, props, particles, UI icons
   boss.png + atlas_boss.h         mini-boss "Tronco Sombrio"
-  logo.png                title logo
+  logo.png, logo_en.png   title logo (Portuguese / English)
   font_ui.png/font_ui.h, font_title.png/font_title.h   bitmap fonts with outline
 """
 import math
@@ -848,16 +848,22 @@ def make_boss():
 
 
 # =========================================================================== logo & fonts
-def make_logo():
+def make_logo(top="As Três", main="Princesas", subtitle="O Reino Perdido", fname="logo.png"):
     W, H = 512, 200
-    big = ImageFont.truetype(os.path.join(FONTS, "CinzelDecorative-Bold.ttf"), 58 * SS)
-    sm = ImageFont.truetype(os.path.join(FONTS, "CinzelDecorative-Bold.ttf"), 30 * SS)
+    ttf = os.path.join(FONTS, "CinzelDecorative-Bold.ttf")
+    def fit(txt, size):   # shrink until the line fits the logo width
+        while True:
+            f = ImageFont.truetype(ttf, size * SS)
+            if f.getbbox(txt)[2] - f.getbbox(txt)[0] <= (W - 24) * SS or size < 20:
+                return f
+            size -= 2
+    big, sm = fit(main, 58), fit(top, 30)
     text = Image.new("L", (W * SS, H * SS), 0)
     d = ImageDraw.Draw(text)
-    d.text((W * SS / 2, 46 * SS), "As Três", font=sm, fill=255, anchor="mm")
-    d.text((W * SS / 2, 104 * SS), "Princesas", font=big, fill=255, anchor="mm")
+    d.text((W * SS / 2, 46 * SS), top, font=sm, fill=255, anchor="mm")
+    d.text((W * SS / 2, 104 * SS), main, font=big, fill=255, anchor="mm")
     sub = Image.new("L", (W * SS, H * SS), 0)
-    ImageDraw.Draw(sub).text((W * SS / 2, 162 * SS), "O Reino Perdido", font=sm, fill=255, anchor="mm")
+    ImageDraw.Draw(sub).text((W * SS / 2, 162 * SS), subtitle, font=fit(subtitle, 30), fill=255, anchor="mm")
     mask = Image.composite(Image.new("L", text.size, 255), text, sub)
     mask = mask.resize((W, H), Image.LANCZOS)
     grad = gradient(W, H, [(0, hexc("#fff8d0")), (0.45, hexc("#f7c948")), (0.6, hexc("#d98e1c")), (1, hexc("#ffe08a"))])
@@ -875,7 +881,7 @@ def make_logo():
     for x, y, r in ((96, 30, 9), (420, 82, 11), (380, 30, 6), (130, 150, 7)):
         sp.poly(star_points(x, y, r, r * 0.22, n=4, rot=0), (255, 255, 240, 255))
     out.alpha_composite(sp.result())
-    save(out, "logo.png")
+    save(out, fname)
 
 
 CHARSET = "".join(chr(c) for c in range(32, 127)) + "ÁÀÂÃÉÊÍÓÔÕÚÇáàâãéêíóôõúç•★♥—"
@@ -957,6 +963,7 @@ def main():
     at.build()
     make_boss()
     make_logo(); print("[art] logo.png done")
+    make_logo("The Three", "Princesses", "The Lost Kingdom", "logo_en.png"); print("[art] logo_en.png done")
     make_font("font_ui", "Fredoka-Variable.ttf", 20, ol=2, variation=[100, 600])
     make_font("font_title", "CinzelDecorative-Bold.ttf", 30, ol=3, color=(255, 236, 170))
 

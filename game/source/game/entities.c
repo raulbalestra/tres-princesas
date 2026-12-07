@@ -501,7 +501,7 @@ void ents_update(void) {
                         sfx_play(SFX_SEAL, 1.0f, 0);
                         fx_burst(cx, e->y + e->h / 2, 24, RGBA(255, 220, 120, 255), 5);
                         fx_ring(cx, e->y + e->h / 2, RGBA(200, 150, 255, 255), 140);
-                        world_banner("Selo Real encontrado!", W.seals >= 3 ? "Todos os selos desta fase!" : "Um segredo do Reino Perdido", 150);
+                        world_banner(TR("Selo Real encontrado!", "Royal Seal found!"), W.seals >= 3 ? TR("Todos os selos desta fase!", "All seals in this stage!") : TR("Um segredo do Reino Perdido", "A secret of the Lost Kingdom"), 150);
                     } else {
                         p->hp = p->hp + 2 > p->hp_max ? p->hp_max : p->hp + 2;
                         sfx_play_at(SFX_HEART, 0.9f, cx);
@@ -526,7 +526,7 @@ void ents_update(void) {
                         sfx_play(SFX_CHECKPOINT, 0.9f, 0);
                         fx_petals(cx, e->y + 20, 18);
                         fx_burst(cx, e->y + 20, 14, RGBA(255, 190, 220, 255), 4);
-                        world_banner("Ponto de controle", "A flor guardiã floresceu", 110);
+                        world_banner(TR("Ponto de controle", "Checkpoint"), TR("A flor guardiã floresceu", "The guardian flower bloomed"), 110);
                         break;
                     }
                 }

@@ -9,7 +9,7 @@
 enum { BG_SKY, BG_GLOW, BG_FAR, BG_MID, BG_NEAR, BG_FOG, BG_RAYS, BG_FG, BG_COUNT };
 enum { CHAR_LARA, CHAR_ESTELA, CHAR_FLORA, CHAR_COUNT };
 
-extern Texture tex_sprites, tex_boss, tex_tiles, tex_logo;
+extern Texture tex_sprites, tex_boss, tex_tiles, tex_logo, tex_logo_en;
 extern Texture tex_bg[BG_COUNT];
 extern Texture tex_char[CHAR_COUNT], tex_front[CHAR_COUNT], tex_portrait[CHAR_COUNT];
 

@@ -56,12 +56,14 @@ int main(int argc, char **argv) {
     if (getenv("TP_HIDE_CHARS"))   /* test hook: screenshots without the princesses' art (personal images) */
         for (int i = 0; i < CHAR_COUNT; i++) tex_char[i].img->format = tex_front[i].img->format = tex_portrait[i].img->format = -1;
     save_init();
+    if (getenv("TP_LANG")) g_lang = atoi(getenv("TP_LANG")) ? 1 : 0;   /* test hook: 0 = pt, 1 = en (not saved) */
     rng_seed((u32)SDL_GetTicks64() | 1);
     scene_init();
     /* test hooks (no effect unless set):
      *   TP_LEVEL=<idx>[,<princess>]   start straight in a stage
      *   TP_SHOTS=<frame>,<frame>...   save build/shot_<frame>.bmp at those frames, quit after the last
-     *   TP_HOLD=<buttons mask>        hold these abstract buttons (e.g. 2 = right) */
+     *   TP_HOLD=<buttons mask>        hold these abstract buttons (e.g. 2 = right)
+     *   TP_LANG=0|1                   force Português / English for this run */
     const char *lv = getenv("TP_LEVEL"), *shots = getenv("TP_SHOTS"), *hold = getenv("TP_HOLD");
     if (lv) { int l = 0, c = 0; sscanf(lv, "%d,%d", &l, &c); world_start(c, false, l); scene_force_game(); }
     int last_shot = 0;
